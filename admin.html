@@ -141,7 +141,7 @@
             content.innerHTML = '';
 
             try {
-                const response = await fetch('https://cinematch-api-m9io.onrender.com/api/admin/contacts');
+                const response = await fetch('http://localhost:3000/api/admin/users');
                 const data = await response.json();
 
                 loading.style.display = 'none';

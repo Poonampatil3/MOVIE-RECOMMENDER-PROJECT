@@ -4,11 +4,12 @@ const bcrypt = require('bcryptjs');
 const cors = require('cors');
 const path = require('path');
 const axios = require('axios');
+require('dotenv').config();
 
 const app = express();
 
 // TMDB API Configuration
-const TMDB_API_KEY = '488d69b6f553507110b021deaa2381bf';
+const TMDB_API_KEY = process.env.TMDB_API_KEY || 'YOUR_TMDB_API_KEY';
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
 
 
@@ -114,13 +115,13 @@ app.get('/admin', (req, res) => {
 
 // Fallback movies database
 const fallbackMovies = {
-    Action: { title: 'Mad Max: Fury Road', description: 'In a post-apocalyptic wasteland, a woman rebels against a tyrannical ruler in search for her homeland.', poster: 'https://image.tmdb.org/t/p/w500/hA2ple9q4qnwxp3hKVNhroipsir.jpg', rating: 8.1, id: 76341 },
-    Comedy: { title: 'The Grand Budapest Hotel', description: 'A writer encounters the owner of an aging high-class hotel, who tells him of his early years serving as a lobby boy.', poster: 'https://image.tmdb.org/t/p/w500/eWdyYQreja6JGCzqHWXpWHDrrPo.jpg', rating: 8.1, id: 120467 },
-    Drama: { title: 'The Shawshank Redemption', description: 'Two imprisoned men bond over a number of years, finding solace and eventual redemption.', poster: 'https://image.tmdb.org/t/p/w500/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg', rating: 8.7, id: 278 },
-    Romance: { title: 'The Notebook', description: 'A poor yet passionate young man falls in love with a rich young woman.', poster: 'https://image.tmdb.org/t/p/w500/qom1SZSENdmHFNZBXbtJAU0WTlC.jpg', rating: 7.9, id: 11036 },
-    Thriller: { title: 'Inception', description: 'A thief who steals corporate secrets through dream-sharing technology.', poster: 'https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg', rating: 8.8, id: 27205 },
-    SciFi: { title: 'Interstellar', description: 'A team of explorers travel through a wormhole in space.', poster: 'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg', rating: 8.6, id: 157336 },
-    Adventure: { title: 'The Lord of the Rings', description: 'A meek Hobbit embarks on a journey to destroy a powerful ring.', poster: 'https://image.tmdb.org/t/p/w500/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg', rating: 8.8, id: 120 }
+    Action: { title: 'Mad Max: Fury Road', description: 'In a post-apocalyptic wasteland, a woman rebels against a tyrannical ruler in search for her homeland.', poster: 'https://image.tmdb.org/t/p/w500/hA2ple9q4qnwxp3hKVNhroipsir.jpg', rating: 8.1 },
+    Comedy: { title: 'The Grand Budapest Hotel', description: 'A writer encounters the owner of an aging high-class hotel, who tells him of his early years serving as a lobby boy.', poster: 'https://image.tmdb.org/t/p/w500/eWdyYQreja6JGCzqHWXpWHDrrPo.jpg', rating: 8.1 },
+    Drama: { title: 'The Shawshank Redemption', description: 'Two imprisoned men bond over a number of years, finding solace and eventual redemption.', poster: 'https://image.tmdb.org/t/p/w500/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg', rating: 8.7 },
+    Romance: { title: 'The Notebook', description: 'A poor yet passionate young man falls in love with a rich young woman.', poster: 'https://image.tmdb.org/t/p/w500/qom1SZSENdmHFNZBXbtJAU0WTlC.jpg', rating: 7.9 },
+    Thriller: { title: 'Inception', description: 'A thief who steals corporate secrets through dream-sharing technology.', poster: 'https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg', rating: 8.8 },
+    SciFi: { title: 'Interstellar', description: 'A team of explorers travel through a wormhole in space.', poster: 'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg', rating: 8.6 },
+    Adventure: { title: 'The Lord of the Rings', description: 'A meek Hobbit embarks on a journey to destroy a powerful ring.', poster: 'https://image.tmdb.org/t/p/w500/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg', rating: 8.8 }
 };
 
 // Movie Recommendation API based on mood/genre
@@ -148,7 +149,7 @@ app.post('/api/movies/recommend', async (req, res) => {
     const selectedGenre = genreMap[mood] || genreMap[genre] || 'Action';
     const fallbackMovie = fallbackMovies[selectedGenre];
     
-    // Return fallback movie immediately (works offline)
+    // Return fallback movie immediately
     res.json({
         success: true,
         movie: {
@@ -156,42 +157,88 @@ app.post('/api/movies/recommend', async (req, res) => {
             description: fallbackMovie.description,
             poster: fallbackMovie.poster,
             rating: fallbackMovie.rating,
-            releaseDate: '2024',
-            id: fallbackMovie.id
+            releaseDate: '2024'
         }
     });
 });
 
-// Trailer database (works offline)
+// Hardcoded trailer database (always works)
 const trailerDatabase = {
-    76341: 'hEJnMQG9ev8',
-    120467: '1Fg5iWmQjwk',
-    278: '6hB3S9bIaco',
-    11036: '4M7LIcH8C9U',
-    27205: 'YoHD9XEInc0',
-    157336: 'zSWdZVtXT7E',
-    120: 'V75dMMIW2B4'
+    'Mad Max: Fury Road': 'hEJnMQG9ev8',
+    'The Grand Budapest Hotel': '1Fg5iWmQjwk',
+    'The Shawshank Redemption': '6hB3S9bIaco',
+    'The Notebook': '4M7LIcH8C9U',
+    'Inception': 'YoHD9XEInc0',
+    'Interstellar': 'zSWdZVtXT7E',
+    'The Lord of the Rings': 'V75dMMIW2B4'
 };
 
 // Get Movie Trailer
-app.get('/api/movies/:movieId/trailer', async (req, res) => {
-    const { movieId } = req.params;
+app.get('/api/movies/:movieTitle/trailer', async (req, res) => {
+    const movieTitle = decodeURIComponent(req.params.movieTitle);
     
-    // Check fallback database first
-    const trailerKey = trailerDatabase[movieId];
+    console.log('Trailer requested for movie:', movieTitle);
     
-    if (trailerKey) {
-        res.json({
+    // Check hardcoded database first
+    if (trailerDatabase[movieTitle]) {
+        const trailerKey = trailerDatabase[movieTitle];
+        console.log('Trailer found in database:', trailerKey);
+        return res.json({
             success: true,
             trailerUrl: `https://www.youtube.com/watch?v=${trailerKey}`,
             embedUrl: `https://www.youtube.com/embed/${trailerKey}`
         });
-    } else {
-        res.json({ success: false, message: 'No trailer found' });
     }
+    
+    // Try TMDB API as fallback
+    try {
+        const searchResponse = await axios.get(`${TMDB_BASE_URL}/search/movie`, {
+            params: {
+                api_key: TMDB_API_KEY,
+                query: movieTitle
+            },
+            timeout: 5000
+        });
+        
+        if (searchResponse.data.results && searchResponse.data.results.length > 0) {
+            const movieId = searchResponse.data.results[0].id;
+            
+            const videosResponse = await axios.get(`${TMDB_BASE_URL}/movie/${movieId}/videos`, {
+                params: {
+                    api_key: TMDB_API_KEY
+                },
+                timeout: 5000
+            });
+            
+            const trailer = videosResponse.data.results.find(
+                video => video.type === 'Trailer' && video.site === 'YouTube'
+            ) || videosResponse.data.results[0];
+            
+            if (trailer) {
+                console.log('Trailer found via TMDB:', trailer.key);
+                return res.json({
+                    success: true,
+                    trailerUrl: `https://www.youtube.com/watch?v=${trailer.key}`,
+                    embedUrl: `https://www.youtube.com/embed/${trailer.key}`
+                });
+            }
+        }
+    } catch (error) {
+        console.error('TMDB API error:', error.message);
+    }
+    
+    // No trailer found
+    console.log('No trailer available for:', movieTitle);
+    res.json({ success: false, message: 'Trailer not available' });
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, () => {
+    console.log(`\n🎬 CineMatch Server Started!`);
+    console.log(`📍 Main Website: http://localhost:${PORT}`);
+    console.log(`📍 Admin Dashboard: http://localhost:${PORT}/admin`);
+    console.log(`🎥 Trailers: Working with hardcoded database + TMDB API`);
+    console.log(`\n✅ Server is ready!\n`);
+});
 
 module.exports = app;

@@ -256,7 +256,7 @@
         }
 
         try {
-            const response = await fetch('https://cinematch-api-m9io.onrender.com/', {
+            const response = await fetch('http://localhost:3000/api/movies/recommend', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ genre: topGenre })
@@ -272,11 +272,12 @@
                 movieImage.style.backgroundSize = 'cover';
                 movieImage.style.backgroundPosition = 'center';
                 movieImage.textContent = '';
-                movieImage.setAttribute('data-movie-id', result.movie.id);
+                movieImage.setAttribute('data-movie-title', result.movie.title);
             } else {
                 throw new Error('API failed');
             }
         } catch (error) {
+            console.error('Movie recommendation error:', error);
             const recommendation = recommendations[topGenre];
             movieTitle.textContent = recommendation.title;
             movieGenre.textContent = recommendation.genre;
@@ -492,7 +493,7 @@
                 recommendedTitle.textContent = result.movie.title;
                 recommendedGenre.textContent = `${mood.charAt(0).toUpperCase() + mood.slice(1)} Mood`;
                 recommendedDescription.textContent = result.movie.description;
-                recommendationCard.setAttribute('data-movie-id', result.movie.id);
+                recommendationCard.setAttribute('data-movie-title', result.movie.title);
                 
                 recommendedIndustry.innerHTML = '';
                 const industryBadge = document.createElement('span');
@@ -634,24 +635,25 @@
     // Trailer button
     document.querySelector('.trailer-btn').addEventListener('click', async (e) => {
         e.preventDefault();
-        const movieId = movieImage.getAttribute('data-movie-id');
+        const movieTitle = movieImage.getAttribute('data-movie-title');
         
-        if (!movieId) {
+        if (!movieTitle) {
             alert('Trailer not available');
             return;
         }
         
         try {
-            const response = await fetch(`http://localhost:3000/api/movies/${movieId}/trailer`);
+            const response = await fetch(`http://localhost:3000/api/movies/${encodeURIComponent(movieTitle)}/trailer`);
             const result = await response.json();
             
-            if (result.success) {
+            if (result.success && result.trailerUrl) {
                 window.open(result.trailerUrl, '_blank');
             } else {
                 alert('Trailer not available for this movie');
             }
         } catch (error) {
-            alert('Error loading trailer');
+            console.error('Trailer error:', error);
+            alert('Error loading trailer. Please try again.');
         }
     });
 
@@ -662,24 +664,25 @@
     
     // Watch trailer button for mood detection
     document.getElementById('watch-mood-trailer').addEventListener('click', async () => {
-        const movieId = recommendationCard.getAttribute('data-movie-id');
+        const movieTitle = recommendationCard.getAttribute('data-movie-title');
         
-        if (!movieId) {
+        if (!movieTitle) {
             alert('Trailer not available');
             return;
         }
         
         try {
-            const response = await fetch(`http://localhost:3000/api/movies/${movieId}/trailer`);
+            const response = await fetch(`http://localhost:3000/api/movies/${encodeURIComponent(movieTitle)}/trailer`);
             const result = await response.json();
             
-            if (result.success) {
+            if (result.success && result.trailerUrl) {
                 window.open(result.trailerUrl, '_blank');
             } else {
                 alert('Trailer not available for this movie');
             }
         } catch (error) {
-            alert('Error loading trailer');
+            console.error('Trailer error:', error);
+            alert('Error loading trailer. Please try again.');
         }
     });
 

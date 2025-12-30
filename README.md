@@ -21,10 +21,10 @@ npm install
    - For local MongoDB: Make sure MongoDB is running on `mongodb://localhost:27017`
    - For MongoDB Atlas: Update the connection string in `server.js`
 
-3. **Setup TMDB API** (Required for movie recommendations & trailers)
+3. **Setup TMDB API** (Required for movie trailers)
    - Get your free API key from https://www.themoviedb.org/settings/api
-   - Open `server.js` and replace `YOUR_TMDB_API_KEY` with your actual key
-   - See `API_SETUP.md` for detailed instructions
+   - Open `.env` file and replace `YOUR_TMDB_API_KEY` with your actual key
+   - See `TMDB_API_SETUP.md` for detailed step-by-step instructions
 
 4. **Start the Server**
 ```bash
@@ -56,9 +56,9 @@ npm start
 ### Contact
 - `POST /api/contact` - Submit contact form
 
-### Movies (TMDB Integration)
+### Movies
 - `POST /api/movies/recommend` - Get movie recommendation based on mood/genre
-- `GET /api/movies/:movieId/trailer` - Get YouTube trailer for a movie
+- `GET /api/movies/:movieTitle/trailer` - Get YouTube trailer for a movie
 
 ## Database Collections
 
@@ -71,5 +71,5 @@ npm start
 - **Backend**: Node.js, Express
 - **Database**: MongoDB
 - **Security**: bcryptjs for password hashing
-- **APIs**: TMDB API for movies, YouTube for trailers
+- **APIs**: TMDB API for movie data and trailers
 - **AI**: TensorFlow.js for face detection
